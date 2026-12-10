@@ -1,0 +1,19 @@
+{
+  "what": "Real mainnet buy made from the ScanFirst release APK on a phone: Phantom signed via Mobile Wallet Adapter, ScanFirst sent the transaction and waited for confirmation.",
+  "network": "solana-mainnet",
+  "signature": "4mqcA8ZPUEhHygeTuDvyJj7TTwMAnFmzEfW1VMktXXuh6cyXkbLAtRxGPiKihEccdet5hBkZ4NCkYtDZr3A61oRn",
+  "explorer": "https://solscan.io/tx/4mqcA8ZPUEhHygeTuDvyJj7TTwMAnFmzEfW1VMktXXuh6cyXkbLAtRxGPiKihEccdet5hBkZ4NCkYtDZr3A61oRn",
+  "date_utc": "2026-12-10",
+  "slot": 479514266,
+  "block_time_unix": 1796844501,
+  "error": null,
+  "token": { "symbol": "pippin", "mint": "Dfh5DzRgSvvCFDoYc2ciTkMrbDfRKybA4SoFbPmApump", "decimals": 6 },
+  "paid_sol": 0.01,
+  "received": "61.444184 pippin (61444184 raw)",
+  "minimum_shown_in_review": "60.8297 pippin (1% slippage)",
+  "network_fee_sol": 0.000013662,
+  "token_account_rent_sol": 0.00148844,
+  "rent_note": "One-time rent for the new pippin token account. It stays in the wallet and is refunded if that token account is closed.",
+  "source": "On-chain values read from the confirmed transaction, not from a quote.",
+  "attribution": "Token scan: Data by CoinGecko API. Swap price and route: Jupiter."
+}

@@ -1,0 +1,13 @@
+# Secrets - never commit
+.env
+*.key
+.keytemp
+
+# Receipts are audit artifacts; decide per-entry whether to publish a curated subset
+# (they contain no secrets, but review before shipping).
+receipts/
+
+# Node
+node_modules/
+dist/
+npm-debug.log*

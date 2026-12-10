@@ -1,0 +1,64 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+@import 'heroui-native/styles';
+@source '../node_modules/heroui-native/lib';
+
+/* Glass theme: translucent surfaces, hairline borders, lime-green accent.
+   No blur, so it stays light on low-end phones. Mirrors shell/ui/glass.tsx. */
+@layer theme {
+  :root {
+    @variant dark {
+      --background: #07100c;
+      --foreground: #ecf3ee;
+
+      --surface: rgba(255, 255, 255, 0.055);
+      --surface-secondary: rgba(255, 255, 255, 0.075);
+      --surface-tertiary: rgba(255, 255, 255, 0.095);
+      --overlay: #111c16;
+
+      --muted: #93a399;
+      --default: rgba(255, 255, 255, 0.08);
+
+      --accent: #8bc34a;
+      --accent-foreground: #07100c;
+
+      --field-background: rgba(0, 0, 0, 0.25);
+      --field-border: rgba(255, 255, 255, 0.11);
+
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --danger: #ef4444;
+
+      --border: rgba(255, 255, 255, 0.11);
+      --separator: rgba(255, 255, 255, 0.16);
+
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.11);
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.11);
+    }
+
+    @variant light {
+      --accent: #5a8f1f;
+      --accent-foreground: #ffffff;
+    }
+  }
+}
+
+/* Type: Inter (SIL OFL), static files in android/app/src/main/assets/fonts.
+   Android needs one family per weight, so each weight utility also picks its file.
+   HeroUI's default text uses font-normal, so its cards, alerts and buttons follow too. */
+@utility font-normal {
+  font-family: 'Inter-Regular';
+}
+@utility font-medium {
+  font-family: 'Inter-Medium';
+}
+@utility font-semibold {
+  font-family: 'Inter-SemiBold';
+}
+@utility font-bold {
+  font-family: 'Inter-Bold';
+}
+@utility font-extrabold {
+  font-family: 'Inter-ExtraBold';
+}
