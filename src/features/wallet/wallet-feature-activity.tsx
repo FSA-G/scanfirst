@@ -157,7 +157,9 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
       ) : groups.length ? (
         <View className="gap-5">
           {isStale ? (
-            <Text className="font-normal text-sm text-neutral-500 dark:text-neutral-400">Last known activity; refresh failed</Text>
+            <Text className="font-normal text-sm text-neutral-500 dark:text-neutral-400">
+              Last known activity; refresh failed
+            </Text>
           ) : null}
           {groups.map((group) => (
             <View className="gap-3" key={group.dateKey}>

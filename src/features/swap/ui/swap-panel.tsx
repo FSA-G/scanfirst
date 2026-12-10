@@ -68,6 +68,7 @@ export function SwapPanel({ mint, band, symbol }: { mint: string; band: Band; sy
   // Wallet SOL balance, refreshed per token and after a swap lands.
   useEffect(() => {
     if (!owner) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional reset when the inputs change
       setBalance(null)
       return
     }
@@ -88,6 +89,7 @@ export function SwapPanel({ mint, band, symbol }: { mint: string; band: Band; sy
     if (!routed.length) return
     const ok = routed.filter(affordable)
     const safe = ok.filter((a) => impacts[a] < SAFE_IMPACT_PCT)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional reset when the inputs change
     setAmount(safe.length ? safe[safe.length - 1] : (ok[0] ?? routed[0]))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quotes, impacts, balance, userPicked])
@@ -96,6 +98,7 @@ export function SwapPanel({ mint, band, symbol }: { mint: string; band: Band; sy
   useEffect(() => {
     if (band === 'filtered') return
     let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional reset when the inputs change
     setBusy('quote')
     setError(null)
     setQuotes({})
@@ -137,6 +140,7 @@ export function SwapPanel({ mint, band, symbol }: { mint: string; band: Band; sy
   useEffect(() => {
     if (!quote) return
     let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional reset when the inputs change
     setSell(null)
     getSellQuote(mint, quote.outAmount)
       .then((s) => !cancelled && setSell(s))
@@ -207,26 +211,34 @@ export function SwapPanel({ mint, band, symbol }: { mint: string; band: Band; sy
     : review && cantPay && busy === null
       ? `Not enough SOL for ${amount} SOL + fees`
       : busy === 'swap'
-      ? 'Waiting for wallet...'
-      : busy === 'confirm'
-        ? 'Confirming on Solana...'
-        : !review
-        ? `Review buy with ${amount} SOL`
-        : band === 'danger'
-          ? `Buy anyway: open wallet (${amount} SOL)`
-          : `Confirm: open wallet (${amount} SOL)`
+        ? 'Waiting for wallet...'
+        : busy === 'confirm'
+          ? 'Confirming on Solana...'
+          : !review
+            ? `Review buy with ${amount} SOL`
+            : band === 'danger'
+              ? `Buy anyway: open wallet (${amount} SOL)`
+              : `Confirm: open wallet (${amount} SOL)`
 
   return (
     <View style={box}>
       <Text style={{ ...F.bold, color: G.text, fontSize: 17, lineHeight: 23 }}>Buy {ticker} with SOL</Text>
-      <Text style={{ ...F.regular, color: G.faint, fontSize: 11 }}>Swap price and route by Jupiter. Your wallet signs, then ScanFirst sends it and waits for confirmation.</Text>
-      <Text style={{ ...F.regular, color: G.faint, fontSize: 11 }}>Token safety scan: <Text style={F.semibold}>Data by CoinGecko API</Text></Text>
+      <Text style={{ ...F.regular, color: G.faint, fontSize: 11 }}>
+        Swap price and route by Jupiter. Your wallet signs, then ScanFirst sends it and waits for confirmation.
+      </Text>
+      <Text style={{ ...F.regular, color: G.faint, fontSize: 11 }}>
+        Token safety scan: <Text style={F.semibold}>Data by CoinGecko API</Text>
+      </Text>
 
       {band === 'caution' && (
-        <Text style={{ ...F.medium, color: G.caution, fontSize: 13, lineHeight: 19 }}>This token needs care. Only buy what you can afford to lose.</Text>
+        <Text style={{ ...F.medium, color: G.caution, fontSize: 13, lineHeight: 19 }}>
+          This token needs care. Only buy what you can afford to lose.
+        </Text>
       )}
       {band === 'danger' && (
-        <Text style={{ ...F.semibold, color: G.danger, fontSize: 13, lineHeight: 19 }}>This token scored DANGEROUS. You may not be able to sell it.</Text>
+        <Text style={{ ...F.semibold, color: G.danger, fontSize: 13, lineHeight: 19 }}>
+          This token scored DANGEROUS. You may not be able to sell it.
+        </Text>
       )}
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -256,18 +268,31 @@ export function SwapPanel({ mint, band, symbol }: { mint: string; band: Band; sy
             >
               <Text style={{ ...F.semibold, ...tabular, color: G.text, fontSize: 14 }}>{a} SOL</Text>
               <Text style={{ ...F.medium, color: isThin ? G.caution : G.faint, fontSize: 10 }}>
-                {noRoute ? 'no route' : lowBal ? 'low balance' : isThin ? 'high impact' : impacts[a] !== undefined ? 'safe size' : ' '}
+                {noRoute
+                  ? 'no route'
+                  : lowBal
+                    ? 'low balance'
+                    : isThin
+                      ? 'high impact'
+                      : impacts[a] !== undefined
+                        ? 'safe size'
+                        : ' '}
               </Text>
             </TouchableOpacity>
           )
         })}
       </View>
 
-      {busy === 'quote' && <Text style={{ ...F.regular, color: G.muted, fontSize: 13 }}>Getting best price and checking sell-back...</Text>}
+      {busy === 'quote' && (
+        <Text style={{ ...F.regular, color: G.muted, fontSize: 13 }}>Getting best price and checking sell-back...</Text>
+      )}
       {quote && out && (
         <View style={{ gap: 2 }}>
           <Text style={{ ...F.regular, ...tabular, color: G.textSoft, fontSize: 15, lineHeight: 21 }}>
-            You get about <Text style={{ ...F.bold, color: G.text }}>{out} {ticker}</Text>
+            You get about{' '}
+            <Text style={{ ...F.bold, color: G.text }}>
+              {out} {ticker}
+            </Text>
           </Text>
           <Text style={{ ...F.regular, ...tabular, color: G.muted, fontSize: 12, lineHeight: 18 }}>
             At least {minOut} after {quote.slippageBps / 100}% slippage
@@ -292,18 +317,32 @@ export function SwapPanel({ mint, band, symbol }: { mint: string; band: Band; sy
                 ? 'Sell-back check: no route to sell this token back to SOL right now.'
                 : `Sell-back check: selling right away returns about ${sellBack} SOL (round-trip loss ${pct(Math.max(0, loss ?? 0))}%)`}
           </Text>
-          <Text style={{ ...F.regular, color: G.faint, fontSize: 11 }}>Route: {routeLabel(quote)} - quotes by Jupiter</Text>
+          <Text style={{ ...F.regular, color: G.faint, fontSize: 11 }}>
+            Route: {routeLabel(quote)} - quotes by Jupiter
+          </Text>
         </View>
       )}
 
       {review && quote && (
-        <View style={{ backgroundColor: 'rgba(0,0,0,0.30)', borderRadius: 14, padding: 12, gap: 4, borderWidth: 1, borderColor: btnColor }}>
+        <View
+          style={{
+            backgroundColor: 'rgba(0,0,0,0.30)',
+            borderRadius: 14,
+            padding: 12,
+            gap: 4,
+            borderWidth: 1,
+            borderColor: btnColor,
+          }}
+        >
           <Text style={{ ...F.bold, color: G.text, fontSize: 15 }}>Review before your wallet opens</Text>
           <Text style={{ ...F.regular, ...tabular, color: G.textSoft, fontSize: 13 }}>
             You pay: <Text style={{ ...F.semibold, color: G.text }}>{amount} SOL</Text> + network fee
           </Text>
           <Text style={{ ...F.regular, ...tabular, color: G.textSoft, fontSize: 13 }}>
-            You get at least: <Text style={{ ...F.semibold, color: G.text }}>{minOut} {ticker}</Text>
+            You get at least:{' '}
+            <Text style={{ ...F.semibold, color: G.text }}>
+              {minOut} {ticker}
+            </Text>
           </Text>
           {impact !== null && (
             <Text style={{ ...F.regular, ...tabular, color: G.textSoft, fontSize: 13 }}>
@@ -316,9 +355,13 @@ export function SwapPanel({ mint, band, symbol }: { mint: string; band: Band; sy
               {sell === 'none' ? 'no route' : loss !== null ? `-${pct(Math.max(0, loss))}%` : 'checking...'}
             </Text>
           </Text>
-          <Text style={{ ...F.regular, color: G.textSoft, fontSize: 13 }}>Scan verdict: <Text style={{ ...F.bold, color: btnColor }}>{band.toUpperCase()}</Text></Text>
+          <Text style={{ ...F.regular, color: G.textSoft, fontSize: 13 }}>
+            Scan verdict: <Text style={{ ...F.bold, color: btnColor }}>{band.toUpperCase()}</Text>
+          </Text>
           {band === 'danger' && (
-            <Text style={{ ...F.semibold, color: G.danger, fontSize: 13 }}>Last warning: you may not be able to sell this token.</Text>
+            <Text style={{ ...F.semibold, color: G.danger, fontSize: 13 }}>
+              Last warning: you may not be able to sell this token.
+            </Text>
           )}
           {cantPay && balText !== null && (
             <Text style={{ ...F.medium, ...tabular, color: G.caution, fontSize: 13 }}>
@@ -341,7 +384,9 @@ export function SwapPanel({ mint, band, symbol }: { mint: string; band: Band; sy
           alignItems: 'center',
         }}
       >
-        <Text style={{ ...F.bold, color: blocked ? G.muted : btnText, fontSize: 15, letterSpacing: 0.2 }}>{btnLabel}</Text>
+        <Text style={{ ...F.bold, color: blocked ? G.muted : btnText, fontSize: 15, letterSpacing: 0.2 }}>
+          {btnLabel}
+        </Text>
       </TouchableOpacity>
 
       {error && <Text style={{ ...F.medium, color: G.danger, fontSize: 13, lineHeight: 19 }}>{error}</Text>}

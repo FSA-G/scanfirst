@@ -16,14 +16,14 @@ for your browser or file manager.
 
 ## Screenshots
 
-| 1. Scan verdict | 2. Review before the wallet opens | 3. Wallet signs (Phantom) | 4. Sent and confirmed |
-| :---: | :---: | :---: | :---: |
+|                   1. Scan verdict                    |            2. Review before the wallet opens            |              3. Wallet signs (Phantom)               |               4. Sent and confirmed                |
+| :--------------------------------------------------: | :-----------------------------------------------------: | :--------------------------------------------------: | :------------------------------------------------: |
 | ![Scan verdict](docs/screenshots/1-scan-verdict.png) | ![Review](docs/screenshots/2-review-before-signing.png) | ![Wallet signs](docs/screenshots/3-wallet-signs.png) | ![Sent](docs/screenshots/4-sent-and-confirmed.png) |
 
 ## What it does
 
 1. **Scan.** Paste a Solana token mint. ScanFirst shows a verdict band (`clear`, `caution`, `danger`, or
-   `filtered` for NSFW-flagged tokens), a risk score *range* (never a single fake-precise number), and the reasons:
+   `filtered` for NSFW-flagged tokens), a risk score _range_ (never a single fake-precise number), and the reasons:
    mint and freeze authority, honeypot flag, top-10 holder concentration, top pool liquidity.
    Unknown data is never treated as safe: an unknown honeypot status, for example, keeps the verdict at caution or worse.
 2. **Buy with SOL, guarded.** Under the verdict there is a small buy panel (0.01 / 0.05 / 0.1 SOL), not a trading
@@ -49,18 +49,18 @@ All token risk data in ScanFirst comes from the **CoinGecko API (on-chain / Geck
 never calls CoinGecko directly and never sees the API key.
 
 ```
-ScanFirst app ──GET /v1/token/solana/{mint}──▶ proxy (Node 20) ──x-cg-pro-api-key──▶ CoinGecko Pro API
+ScanFirst app --GET /v1/token/solana/{mint}--> proxy (Node 20) --x-cg-pro-api-key--> CoinGecko Pro API
    (X-Client-Token, no CoinGecko key)          key in server env only
 ```
 
 For one scan the proxy calls:
 
-| CoinGecko endpoint | Used for |
-| --- | --- |
-| `GET /onchain/networks/solana/tokens/{address}/info` | name, symbol, decimals, mint / freeze authority, honeypot flag, NSFW flag, GT score |
+| CoinGecko endpoint                                                     | Used for                                                                              |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `GET /onchain/networks/solana/tokens/{address}/info`                   | name, symbol, decimals, mint / freeze authority, honeypot flag, NSFW flag, GT score   |
 | `GET /onchain/networks/solana/tokens/{address}/top_holders?holders=10` | top-10 holder concentration, excluding LP / locked holders (beta data, shown as such) |
-| `GET /onchain/networks/solana/tokens/{address}/pools` | pool count and top pool reserve in USD (liquidity / exit risk) |
-| `GET /onchain/networks/solana/tokens/{address}/top_traders?traders=10` | extra evidence only (high-frequency / bot traders); does not change the verdict |
+| `GET /onchain/networks/solana/tokens/{address}/pools`                  | pool count and top pool reserve in USD (liquidity / exit risk)                        |
+| `GET /onchain/networks/solana/tokens/{address}/top_traders?traders=10` | extra evidence only (high-frequency / bot traders); does not change the verdict       |
 
 The verdict engine ([`proxy/src/contract-v1.js`](proxy/src/contract-v1.js)) turns these into a band, a score range and
 plain-language reasons. Rules it enforces:
@@ -101,7 +101,7 @@ sibling web client; ScanFirst itself does not call it.
 confirmed it. The transaction finished with no error and received **61.444184 $pippin** (the review promised at least
 60.8297).
 
-- Transaction: [`4mqcA8…A61oRn` on Solscan](https://solscan.io/tx/4mqcA8ZPUEhHygeTuDvyJj7TTwMAnFmzEfW1VMktXXuh6cyXkbLAtRxGPiKihEccdet5hBkZ4NCkYtDZr3A61oRn)
+- Transaction: [`4mqcA8...A61oRn` on Solscan](https://solscan.io/tx/4mqcA8ZPUEhHygeTuDvyJj7TTwMAnFmzEfW1VMktXXuh6cyXkbLAtRxGPiKihEccdet5hBkZ4NCkYtDZr3A61oRn)
 - Network fee 0.000013662 SOL; one-time token account rent 0.00148844 SOL (refundable if the account is closed).
 - Receipt: [`docs/receipts/swap-pippin-0.01sol-2026-12-10.json`](docs/receipts/swap-pippin-0.01sol-2026-12-10.json)
 

@@ -167,7 +167,9 @@ export async function sendAndConfirmSwap(signed: Transaction, lastValidBlockHeig
   const signature = getSignatureFromTransaction(signed)
   // First send with preflight so a broken transaction fails fast with a real reason.
   try {
-    await mainnetRpc.sendTransaction(wire, { encoding: 'base64', preflightCommitment: 'confirmed', maxRetries: 0n }).send()
+    await mainnetRpc
+      .sendTransaction(wire, { encoding: 'base64', preflightCommitment: 'confirmed', maxRetries: 0n })
+      .send()
   } catch (e) {
     const code = (e as { cause?: { context?: { __code?: number } } }).cause?.context?.__code
     if (code === 7050008) throw new Error('The swap expired while the wallet was open. Nothing was spent, tap again.')
