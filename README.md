@@ -5,6 +5,8 @@ CoinGecko on-chain data before you buy it. You paste a mint address, get a plain
 evidence behind it, and only then can you buy with SOL. Your own wallet signs through Mobile Wallet Adapter (MWA);
 ScanFirst never holds a key.
 
+**Demo video (1:14):** [Watch on X](https://x.com/fsagonx/status/2131765416578166903)
+
 ## Download
 
 - **APK (Android, arm64):** [Download from GitHub Releases (v1.0.0)](https://github.com/FSA-G/scanfirst/releases/download/v1.0.0/scanfirst-v1.0.0-r3-release-arm64-2026-12-12.apk)
