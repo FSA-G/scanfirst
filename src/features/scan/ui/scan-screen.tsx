@@ -34,7 +34,7 @@ export function ScanScreen() {
 
   const valid = isValidMint(mint)
 
-  // QA-01 fix: the button drives the same atoms the UI reads (loading -> result/error).
+  // The button drives the same atoms the UI reads (loading -> result/error).
   const runScan = () => {
     if (!valid) return
     scanLoading.set(true)

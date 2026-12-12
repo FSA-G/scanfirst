@@ -33,14 +33,14 @@ const t = (name, cond) => { if (cond) { pass++; } else { fail++; console.error(`
 // --- unit: authorities parsing (audit rule #4: string "yes"/"no", not truthy) ---
 t("authority 'no' is falsy-danger", extractAuthorities({ mint_authority: "no" }).mint_authority === false);
 t("authority 'yes' is danger", extractAuthorities({ freeze_authority: "yes" }).freeze_authority === true);
-t("authority null is unknown, not off (F-02)", extractAuthorities({ mint_authority: null }).mint_authority_state === "unknown");
+t("authority null is unknown, not off", extractAuthorities({ mint_authority: null }).mint_authority_state === "unknown");
 t("authority null never reads as live", extractAuthorities({ mint_authority: null }).mint_authority === false);
 
 // --- unit: honeypot unknown never means safe (rule #3) ---
 t("honeypot unknown maps to 'unknown'", extractBetaFlags({ is_honeypot: "unknown" }).is_honeypot === "unknown");
 const vUnknown = buildVerdict({ authorities: extractAuthorities({}), beta: extractBetaFlags({ is_honeypot: "unknown" }) });
 t("unknown honeypot lowers confidence", vUnknown.confidence === "medium");
-t("unknown evidence never exits as clear (F-01)", vUnknown.band !== "clear");
+t("unknown evidence never exits as clear", vUnknown.band !== "clear");
 // wSOL-like: authorities off, honeypot unknown, low concentration -> still caution, not clear
 const vWsolLike = buildVerdict({
   authorities: extractAuthorities({ mint_authority: "no", freeze_authority: "no" }),
@@ -53,7 +53,7 @@ const vNullAuth = buildVerdict({
   authorities: extractAuthorities({ mint_authority: null, freeze_authority: null }),
   beta: extractBetaFlags({ is_honeypot: false }),
 });
-t("null authorities cap band at caution (F-02)", vNullAuth.band !== "clear");
+t("null authorities cap band at caution", vNullAuth.band !== "clear");
 t("null authorities say unknown", vNullAuth.reasons.some((r) => r.includes("unknown")));
 
 // --- unit: verdict is a range, never a single number (rule #2) ---

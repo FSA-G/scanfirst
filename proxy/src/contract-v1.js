@@ -36,7 +36,7 @@ function num(v) {
 // ---------- field extractors (CoinGecko token info attributes) ----------
 
 function triState(v) {
-  // CoinGecko returns the STRINGS "yes"/"no", sometimes null. null/other = unknown (F-02).
+  // CoinGecko returns the STRINGS "yes"/"no", sometimes null. null/other = unknown.
   if (v === "yes") return "live";
   if (v === "no") return "off";
   return "unknown";
@@ -45,7 +45,7 @@ function triState(v) {
 function extractAuthorities(a = {}) {
   // NOTE: values are the strings "yes"/"no" (sometimes null). "no" is truthy in JS -
   // compare literally, never truthy-check. (Audit rule #4.)
-  // F-02: null/unknown is reported as unknown, never as "off".
+  // null/unknown is reported as unknown, never as "off".
   return {
     mint_authority: a.mint_authority === "yes",
     freeze_authority: a.freeze_authority === "yes",
@@ -72,7 +72,7 @@ export function buildVerdict({ authorities, beta, holders = null, pools = null, 
   let danger = 0; // 0-100 scale midpoint accumulator
   let confidence = "high"; // high = non-beta primitives only
 
-  let unknownCaution = false; // F-01: any unknown evidence caps the best band at caution
+  let unknownCaution = false; // any unknown evidence caps the best band at caution
   if (authorities.mint_authority) {
     danger += 30;
     reasons.push("Mint authority is live: supply can still be inflated.");
@@ -131,7 +131,7 @@ export function buildVerdict({ authorities, beta, holders = null, pools = null, 
   }
 
   danger = Math.max(0, Math.min(100, danger));
-  if (unknownCaution && danger < 30) danger = 30; // F-01: unknown never exits as "clear"
+  if (unknownCaution && danger < 30) danger = 30; // unknown never exits as "clear"
   const band = danger >= 60 ? "danger" : danger >= 30 ? "caution" : "clear";
   const range =
     band === "danger" ? [Math.max(50, danger - 10), Math.min(100, danger + 10)]

@@ -1,0 +1,10 @@
+ScanFirst
+Copyright 2026 FSA-G
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Portions of this project are derived from the Solana Mobile "expo-kit-wallet"
+template (https://github.com/solana-mobile/templates/tree/main/mobile/expo-kit-wallet),
+licensed under the Apache License, Version 2.0. Some files that came from the
+template have been modified. Everything under src/features/scan, src/features/swap and proxy
+was written for this project.
