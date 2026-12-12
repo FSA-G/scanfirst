@@ -9,9 +9,9 @@ ScanFirst never holds a key.
 
 ## Download
 
-- **APK (Android, arm64):** [Download from GitHub Releases (v1.0.0)](https://github.com/FSA-G/scanfirst/releases/download/v1.0.0/scanfirst-v1.0.0-r3-release-arm64-2026-12-12.apk)
-- File: `scanfirst-v1.0.0-r3-release-arm64-2026-12-12.apk`
-- SHA-256: `B00E4A2D5E727B5C02957FDD1756FE6B365520802656482995D4648A182666A6`
+- **APK (Android, arm64):** [Download from GitHub Releases (v1.0.0)](https://github.com/FSA-G/scanfirst/releases/download/v1.0.0/scanfirst-v1.0.0-r4-release-arm64-2026-12-12.apk)
+- File: `scanfirst-v1.0.0-r4-release-arm64-2026-12-12.apk`
+- SHA-256: `A8578099B5D06DB3DF56B87BE231F3FE90E21EC3DB6EB75ACEB843F933D63A02`
 
 Install on a Seeker or any Android phone with a Solana wallet app (tested with Phantom). Allow "install unknown apps"
 for your browser or file manager.

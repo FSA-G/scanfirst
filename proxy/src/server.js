@@ -85,7 +85,8 @@ async function cgFetch(pathname) {
       headers: { "x-cg-pro-api-key": COINGECKO_API_KEY, accept: "application/json" },
       signal: controller.signal,
     });
-    recordUpstream(res.ok);
+    // 400/404/422 mean "bad or unknown address", not an outage: they must not open the breaker.
+    recordUpstream(res.ok || [400, 404, 422].includes(res.status));
     if (!res.ok) return { ok: false, status: res.status };
     return { ok: true, status: 200, body: await res.json() };
   } catch (e) {
@@ -109,7 +110,7 @@ function cacheSet(key, body) {
   if (cache.size > 500) cache.delete(cache.keys().next().value);
 }
 
-// ---------- receipt persistence (audit rule #1) ----------
+// ---------- receipt persistence ----------
 // Every upstream call that feeds a verdict is appended to receipts/ as JSON lines.
 
 const RECEIPTS_DIR = path.join(process.cwd(), "receipts");
@@ -142,7 +143,7 @@ async function scanToken(network, address) {
   const authorities = extractAuthorities(a);
   const beta = extractBetaFlags(a);
 
-  // NSFW filter (audit rule #5): scan still returns a verdict, but the payload is
+  // NSFW filter: scan still returns a verdict, but the payload is
   // marked so no client may surface it in a public feed.
   if (beta.is_nsfw) {
     return {
@@ -350,7 +351,13 @@ const ASSETLINKS = [{
 }];
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+  // A malformed path (e.g. "//") makes new URL() throw; answer 400 instead of crashing.
+  let url;
+  try {
+    url = new URL(req.url, "http://localhost");
+  } catch {
+    return send(res, 400, { error: "bad_request" });
+  }
 
   // Liveness - no auth, reveals nothing.
   if (url.pathname === "/healthz") {

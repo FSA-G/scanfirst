@@ -4,7 +4,7 @@
 // Look: lightweight glass (see shell/ui/glass.tsx). Type: Inter, see F in glass.tsx. Logic unchanged.
 
 import { useState } from 'react'
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { Keyboard, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useStore } from '@nanostores/react'
 import { scanError, scanLoading, scanResult, scanToken, isValidMint } from '../data-access/scan-client'
@@ -37,6 +37,7 @@ export function ScanScreen() {
   // The button drives the same atoms the UI reads (loading -> result/error).
   const runScan = () => {
     if (!valid) return
+    Keyboard.dismiss() // free the screen for the verdict
     scanLoading.set(true)
     scanError.set(null)
     scanResult.set(null)
@@ -50,7 +51,11 @@ export function ScanScreen() {
 
   return (
     <GlassScreen>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: insets.top + 20, gap: 16, minHeight: '100%' }}>
+      {/* "handled": the first tap on Scan token works while the keyboard is open. */}
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ padding: 16, paddingTop: insets.top + 20, gap: 16, minHeight: '100%' }}
+      >
         <View style={{ gap: 8 }}>
           <Text style={{ ...F.bold, color: G.accent, fontSize: 12, letterSpacing: 1.6 }}>SCANFIRST</Text>
           <Text style={{ ...F.black, color: G.text, fontSize: 30, lineHeight: 36, letterSpacing: -0.6 }}>
