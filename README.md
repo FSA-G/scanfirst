@@ -70,8 +70,9 @@ plain-language reasons. Rules it enforces:
 - The CoinGecko key lives **only in the proxy's server environment**. It is not in this repo, the APK or any client.
 - Beta fields (holders, GT score) produce a range and a caveat, never a single score.
 - `unknown` never improves a verdict; it caps the best band at `caution`. Missing holder or pool data counts as unknown.
-- The top pool is the first one in CoinGecko's order. Pools that report $100M or more with under 1% of it traded in
-  24 hours are skipped, because some pair a real token with a fake one.
+- The top pool is the first one in CoinGecko's order. Pools that report $100M or more with under 10% of it traded in
+  24 hours are skipped, because some pair a real token with a fake one. If that skips every pool, the proxy asks again
+  sorted by 24-hour volume.
 - USDC and USDT (exact mints) keep mint and freeze authority by design: both are listed but not scored, and the verdict
   is never `clear`.
 - Every response is a timestamped snapshot (`meta.fetched_at`, contract `v1`), and every upstream call is written to
