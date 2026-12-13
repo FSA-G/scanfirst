@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Shared CoinGecko proxy + risk engine for Long Tail hackathon entries (ScanFirst Seeker app + a sibling web client). One key, one egress, two clients.",
+  "description": "CoinGecko proxy and risk engine for ScanFirst. Keeps the API key on the server.",
   "engines": {
     "node": ">=20"
   },

@@ -4,7 +4,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { buildVerdict, extractAuthorities, extractBetaFlags, snapshot, num, CONTRACT_VERSION } from "./contract-v1.js";
+import { buildVerdict, extractAuthorities, extractBetaFlags, snapshot, num, pickTopPool, CONTRACT_VERSION } from "./contract-v1.js";
 
 const envPath = path.join(process.cwd(), ".env");
 if (fs.existsSync(envPath)) {
@@ -30,13 +30,13 @@ async function get(p) {
 let pass = 0, fail = 0;
 const t = (name, cond) => { if (cond) { pass++; } else { fail++; console.error(`  FAIL: ${name}`); } };
 
-// --- unit: authorities parsing (audit rule #4: string "yes"/"no", not truthy) ---
+// --- unit: authorities parsing (string "yes"/"no", not truthy) ---
 t("authority 'no' is falsy-danger", extractAuthorities({ mint_authority: "no" }).mint_authority === false);
 t("authority 'yes' is danger", extractAuthorities({ freeze_authority: "yes" }).freeze_authority === true);
 t("authority null is unknown, not off", extractAuthorities({ mint_authority: null }).mint_authority_state === "unknown");
 t("authority null never reads as live", extractAuthorities({ mint_authority: null }).mint_authority === false);
 
-// --- unit: honeypot unknown never means safe (rule #3) ---
+// --- unit: honeypot unknown never means safe ---
 t("honeypot unknown maps to 'unknown'", extractBetaFlags({ is_honeypot: "unknown" }).is_honeypot === "unknown");
 const vUnknown = buildVerdict({ authorities: extractAuthorities({}), beta: extractBetaFlags({ is_honeypot: "unknown" }) });
 t("unknown honeypot lowers confidence", vUnknown.confidence === "medium");
@@ -56,11 +56,23 @@ const vNullAuth = buildVerdict({
 t("null authorities cap band at caution", vNullAuth.band !== "clear");
 t("null authorities say unknown", vNullAuth.reasons.some((r) => r.includes("unknown")));
 
-// --- unit: verdict is a range, never a single number (rule #2) ---
+// --- unit: missing holder or pool data never exits as clear ---
+const safe = { authorities: extractAuthorities({ mint_authority: "no", freeze_authority: "no" }), beta: extractBetaFlags({ is_honeypot: false }) };
+const good = { holders: { top10NonLpPercent: 12, count: 10 }, pools: { count: 5 }, liquidity: { usd: 1e6 } };
+t("complete clean data is clear", buildVerdict({ ...safe, ...good }).band === "clear");
+for (const gap of [{ holders: null }, { holders: { top10NonLpPercent: 0, count: 0 } }, { pools: null, liquidity: null }, { liquidity: null }, { pools: { count: 0 }, liquidity: null }]) {
+  t(`gap ${JSON.stringify(gap)} is not clear`, buildVerdict({ ...safe, ...good, ...gap }).band === "caution");
+}
+
+// --- unit: top pool skips huge reserves with almost no trading ---
+const pool = (id, reserve, vol) => ({ id, attributes: { reserve_in_usd: String(reserve), volume_usd: { h24: String(vol) } } });
+t("fake billion-dollar pool is skipped", pickTopPool([pool("fake", 1.8e9, 500), pool("real", 1.4e7, 2e6)])?.id === "real");
+
+// --- unit: verdict is a range, never a single number ---
 t("verdict range is a 2-array", Array.isArray(vUnknown.range) && vUnknown.range.length === 2);
 t("verdict band is one of three", ["clear", "caution", "danger"].includes(vUnknown.band));
 
-// --- unit: snapshot has contract version + timestamp (rule #6) ---
+// --- unit: snapshot has contract version + timestamp ---
 const snap = snapshot({ data: {}, verdict: vUnknown });
 t("snapshot has contract_version", snap.meta.contract_version === CONTRACT_VERSION);
 t("snapshot has fetched_at", typeof snap.meta.fetched_at === "string" && snap.meta.fetched_at.length === 24);
@@ -83,7 +95,7 @@ console.log(`  live: top10=${total.toFixed(2)}% (LP ${lp.toFixed(2)}%) -> non-LP
 const pools = await get(`/onchain/networks/solana/tokens/${TOKEN}/pools`);
 t("pools 200", pools.status === 200);
 const poolItems = Array.isArray(pools.body?.data) ? pools.body.data : (pools.body?.data?.items || []);
-const bestPool = poolItems[0];
+const bestPool = pickTopPool(poolItems);
 const liquidityUsd = bestPool ? num(bestPool.attributes?.reserve_in_usd) : null;
 console.log(`  live: top pool ${bestPool?.id?.slice(0, 12)}... reserve=$${liquidityUsd?.toLocaleString()}`);
 

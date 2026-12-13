@@ -69,20 +69,34 @@ plain-language reasons. Rules it enforces:
 
 - The CoinGecko key lives **only in the proxy's server environment**. It is not in this repo, the APK or any client.
 - Beta fields (holders, GT score) produce a range and a caveat, never a single score.
-- `unknown` never improves a verdict; it caps the best band at `caution`.
+- `unknown` never improves a verdict; it caps the best band at `caution`. Missing holder or pool data counts as unknown.
+- The top pool is the first one in CoinGecko's order. Pools that report $100M or more with under 1% of it traded in
+  24 hours are skipped, because some pair a real token with a fake one.
+- USDC and USDT (exact mints) keep mint and freeze authority by design: both are listed but not scored, and the verdict
+  is never `clear`.
 - Every response is a timestamped snapshot (`meta.fetched_at`, contract `v1`), and every upstream call is written to
   a local receipts log (`proxy/receipts/`, git-ignored) for auditing.
 - The proxy adds a per-client rate limit, a circuit breaker for upstream failures, a short snapshot cache and an
   upstream timeout.
 - The app shows **"Data by CoinGecko API"** with the fetch time on every verdict and on the buy panel.
 
-The proxy also has a `/v1/wallet/{network}/{address}` endpoint (CoinGecko wallet balances, PnL and trades) used by a
-sibling web client; ScanFirst itself does not call it.
+The proxy also has a `/v1/wallet/{network}/{address}` endpoint (CoinGecko wallet balances, PnL and trades). ScanFirst
+does not call it; our web entry Token Autopsy does.
+
+## How this differs from Token Autopsy
+
+We also built [Token Autopsy](https://github.com/FSA-G/token-autopsy), a separate entry in the Analytics, Data & Media
+track. It is a read-only web report: it shows the evidence behind a token's risk and looks into a public wallet, and it
+never connects to a wallet. ScanFirst is a native Android app for the moment of buying: it scans, quotes, checks price
+impact and the way back out, then signs on the phone with Mobile Wallet Adapter.
+
+What they share: the small data proxy in `proxy/` and its scoring rules. Each repo carries its own copy, so each one
+runs on its own.
 
 ## How Solana Mobile is used
 
 - **Built on the official Solana Mobile Expo template** (Expo + React Native, `@solana/kit`,
-  `@wallet-ui/react-native-kit`, HeroUI Native, Uniwind). Development started from that template on 1 Dec 2026; the
+  `@wallet-ui/react-native-kit`, HeroUI Native, Uniwind). Development started from that template on 8 Dec 2026; the
   scan, swap and UI work in this repo was built on top of it.
 - **Mobile Wallet Adapter** (via `@wallet-ui/react-native-kit`) connects to the MWA wallet app on the phone (tested
   with Phantom). ScanFirst only asks the wallet to **sign** (`signTransactions`). It then sends the
@@ -113,7 +127,7 @@ confirmed it. The transaction finished with no error and received **61.444184 $p
 
 - Node.js 20 or newer, npm
 - JDK 17 and the Android SDK (for building the APK)
-- An Android phone or emulator with a Solana MWA wallet (for example Phantom)
+- An Android phone (the release APK is arm64 only) with a Solana MWA wallet (for example Phantom)
 - A CoinGecko API key with access to the on-chain endpoints (for the proxy only)
 
 ### 1. Run the proxy (holds the CoinGecko key)
